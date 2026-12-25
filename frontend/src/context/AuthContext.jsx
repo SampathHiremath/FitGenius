@@ -1,99 +1,112 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { api } from '../api/apiClient';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import apiClient, {
+  clearStoredTokens,
+  getStoredTokens,
+  registerAuthExpiredHandler,
+  setStoredTokens,
+} from '../api/client'
 
-const AuthContext = createContext(null);
+const AuthContext = createContext(null)
+
+export function getDashboardPathForRole(role) {
+  if (role === 'admin') return '/admin'
+  if (role === 'trainer') return '/trainer'
+  return '/member'
+}
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [geminiKey, setGeminiKeyState] = useState(localStorage.getItem('gym_gemini_key') || '');
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  const handleClearSession = useCallback(() => {
+    clearStoredTokens()
+    setUser(null)
+  }, [])
 
   useEffect(() => {
-    // Check local stored session
-    const savedUser = localStorage.getItem('gym_user');
-    if (savedUser) {
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch (e) {
-        localStorage.removeItem('gym_user');
-      }
+    registerAuthExpiredHandler(handleClearSession)
+  }, [handleClearSession])
+
+  const refreshProfile = useCallback(async () => {
+    const res = await apiClient.get('/auth/profile/')
+    setUser(res.data)
+    return res.data
+  }, [])
+
+  // Hydrate authenticated session on initial load
+  useEffect(() => {
+    const { access, refresh } = getStoredTokens()
+    if (!access && !refresh) {
+      setLoading(false)
+      return
     }
-    setLoading(false);
-  }, []);
+    refreshProfile()
+      .catch(() => handleClearSession())
+      .finally(() => setLoading(false))
+  }, [refreshProfile, handleClearSession])
 
-  const setGeminiKey = (key) => {
-    setGeminiKeyState(key);
-    if (key) {
-      localStorage.setItem('gym_gemini_key', key);
-    } else {
-      localStorage.removeItem('gym_gemini_key');
-    }
-  };
+  const login = useCallback(async (email, password) => {
+    const res = await apiClient.post('/auth/login/', { email, password })
+    setStoredTokens({ access: res.data.access, refresh: res.data.refresh })
+    setUser(res.data.user)
+    return res.data.user
+  }, [])
 
-  const login = async (username, password) => {
-    const res = await api.login({ username, password });
-    setUser(res.user);
-    localStorage.setItem('gym_user', JSON.stringify(res.user));
-    localStorage.setItem('gym_token', res.token);
-    return res;
-  };
+  const register = useCallback(async (payload) => {
+    const res = await apiClient.post('/auth/register/', payload)
+    setStoredTokens({ access: res.data.access, refresh: res.data.refresh })
+    setUser(res.data.user)
+    return res.data.user
+  }, [])
 
-  const register = async (userData) => {
-    const res = await api.register(userData);
-    setUser(res.user);
-    localStorage.setItem('gym_user', JSON.stringify(res.user));
-    localStorage.setItem('gym_token', res.token);
-    return res;
-  };
-
-  const demoLogin = async () => {
-    const res = await api.demoLogin();
-    setUser(res.user);
-    localStorage.setItem('gym_user', JSON.stringify(res.user));
-    localStorage.setItem('gym_token', res.token);
-    return res;
-  };
-
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem('gym_user');
-    localStorage.removeItem('gym_token');
-  };
-
-  const refreshProfile = async () => {
-    if (!user) return;
+  const logout = useCallback(async () => {
+    const { refresh } = getStoredTokens()
     try {
-      const updated = await api.getProfile(user.id);
-      setUser(updated);
-      localStorage.setItem('gym_user', JSON.stringify(updated));
-    } catch (e) {
-      console.error('Failed to refresh profile', e);
+      if (refresh) {
+        await apiClient.post('/auth/logout/', { refresh })
+      }
+    } catch {
+      // Clear local session even if refresh token already expired/blacklisted
+    } finally {
+      handleClearSession()
     }
-  };
+  }, [handleClearSession])
+
+  const updateProfile = useCallback(async (payload) => {
+    const res = await apiClient.patch('/auth/profile/', payload)
+    setUser(res.data.user)
+    return res.data
+  }, [])
+
+  const deleteProfilePhoto = useCallback(async () => {
+    const res = await apiClient.delete('/auth/profile/photo/')
+    setUser(res.data.user)
+    return res.data
+  }, [])
 
   return (
     <AuthContext.Provider
       value={{
         user,
         loading,
-        geminiKey,
-        setGeminiKey,
+        isAuthenticated: Boolean(user),
         login,
         register,
-        demoLogin,
         logout,
-        refreshProfile
+        refreshProfile,
+        updateProfile,
+        deleteProfilePhoto,
       }}
     >
       {children}
     </AuthContext.Provider>
-  );
+  )
 }
 
 export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
+  const ctx = useContext(AuthContext)
+  if (!ctx) {
+    throw new Error('useAuth must be used inside AuthProvider')
   }
-  return context;
+  return ctx
 }

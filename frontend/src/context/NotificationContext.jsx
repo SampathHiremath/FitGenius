@@ -1,73 +1,88 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import { createContext, useCallback, useContext, useState } from 'react'
+import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react'
 
-const NotificationContext = createContext(null);
+const NotificationContext = createContext(null)
+
+let nextId = 1
 
 export function NotificationProvider({ children }) {
-  const [toasts, setToasts] = useState([]);
+  const [toasts, setToasts] = useState([])
 
-  const addToast = useCallback((message, type = 'info', duration = 4000) => {
-    const id = Date.now() + Math.random().toString(36).substring(2, 9);
-    setToasts((prev) => [...prev, { id, message, type }]);
+  const dismiss = useCallback((id) => {
+    setToasts((prev) => prev.filter((item) => item.id !== id))
+  }, [])
 
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, duration);
-  }, []);
-
-  const removeToast = useCallback((id) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
-  }, []);
-
-  const showSuccess = useCallback((msg) => addToast(msg, 'success'), [addToast]);
-  const showError = useCallback((msg) => addToast(msg, 'error'), [addToast]);
-  const showInfo = useCallback((msg) => addToast(msg, 'info'), [addToast]);
+  const notify = useCallback(
+    (message, type = 'info', duration = 4000) => {
+      const id = nextId++
+      setToasts((prev) => [...prev, { id, message, type }])
+      if (duration > 0) {
+        setTimeout(() => dismiss(id), duration)
+      }
+    },
+    [dismiss]
+  )
 
   return (
-    <NotificationContext.Provider value={{ showSuccess, showError, showInfo }}>
+    <NotificationContext.Provider
+      value={{
+        notify,
+        success: (msg) => notify(msg, 'success'),
+        error: (msg) => notify(msg, 'error', 5500),
+        info: (msg) => notify(msg, 'info'),
+      }}
+    >
       {children}
-      <div style={{
-        position: 'fixed',
-        bottom: 24,
-        right: 24,
-        zIndex: 9999,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 10,
-        maxWidth: 420
-      }}>
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            onClick={() => removeToast(toast.id)}
-            style={{
-              padding: '12px 18px',
-              borderRadius: '8px',
-              background: toast.type === 'success' ? '#0f291e' : toast.type === 'error' ? '#2e1218' : '#131b2e',
-              border: `1px solid ${toast.type === 'success' ? '#22c55e' : toast.type === 'error' ? '#ef4444' : '#38bdf8'}`,
-              color: '#fff',
-              fontSize: '0.9rem',
-              boxShadow: '0 8px 30px rgba(0,0,0,0.5)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 12,
-              cursor: 'pointer',
-              animation: 'slideIn 0.3s ease-out'
-            }}
-          >
-            <span>{toast.message}</span>
-            <span style={{ opacity: 0.6, fontSize: '1.1rem' }}>&times;</span>
-          </div>
-        ))}
+      <div
+        aria-live="polite"
+        className="pointer-events-none fixed bottom-5 right-5 z-50 flex w-full max-w-sm flex-col gap-2.5 px-4 sm:px-0"
+      >
+        {toasts.map((toast) => {
+          const styles =
+            toast.type === 'success'
+              ? 'border-emerald-500/40 bg-zinc-900/95 text-emerald-100'
+              : toast.type === 'error'
+                ? 'border-rose-500/40 bg-zinc-900/95 text-rose-100'
+                : 'border-zinc-700 bg-zinc-900/95 text-zinc-100'
+          const Icon =
+            toast.type === 'success'
+              ? CheckCircle2
+              : toast.type === 'error'
+                ? AlertCircle
+                : Info
+          const iconColor =
+            toast.type === 'success'
+              ? 'text-emerald-400'
+              : toast.type === 'error'
+                ? 'text-rose-400'
+                : 'text-sky-400'
+          return (
+            <div
+              key={toast.id}
+              className={`pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-2xl backdrop-blur ${styles}`}
+            >
+              <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconColor}`} />
+              <p className="flex-1 text-sm leading-snug">{toast.message}</p>
+              <button
+                type="button"
+                onClick={() => dismiss(toast.id)}
+                className="text-zinc-500 transition hover:text-zinc-200"
+                aria-label="Dismiss notification"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )
+        })}
       </div>
     </NotificationContext.Provider>
-  );
+  )
 }
 
 export function useNotification() {
-  const context = useContext(NotificationContext);
-  if (!context) {
-    throw new Error('useNotification must be used within NotificationProvider');
+  const ctx = useContext(NotificationContext)
+  if (!ctx) {
+    throw new Error('useNotification must be used inside NotificationProvider')
   }
-  return context;
+  return ctx
 }

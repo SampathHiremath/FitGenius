@@ -1,42 +1,45 @@
-
 # Environment variables and secrets
 .env
 .env.*
 !.env.example
 
-# Python virtual environment
+# Python virtual environments
 venv/
-env/
 .venv/
+env/
+backend/.venv/
 
 # Python cache
 __pycache__/
 *.py[cod]
 *.pyo
+*.pyd
 
-# Django database
-db.sqlite3
+# Media & static build output
+backend/media/
+backend/staticfiles/
+
+# Legacy local artifacts (ignored)
 *.sqlite3
+db.sqlite3
 
-# Frontend dependencies
+# Frontend dependencies & build
 node_modules/
-
-# Build files
+frontend/node_modules/
 dist/
+frontend/dist/
 build/
 
 # Logs
 *.log
 
-# IDE files
+# IDE / OS
 .vscode/
 .idea/
-
-# OS files
 .DS_Store
 Thumbs.db
 
-# Testing and coverage
+# Testing & coverage
 .coverage
 .pytest_cache/
 htmlcov/

@@ -1,112 +1,89 @@
-import React, { useState } from 'react';
-import { AuthProvider } from './context/AuthContext';
-import { NotificationProvider } from './context/NotificationContext';
-import Navbar from './components/Navbar';
-import Footer from './components/Footer';
-import AuthModal from './components/AuthModal';
-import BookingModal from './components/BookingModal';
-
-import HomePage from './pages/HomePage';
-import AIStudioPage from './pages/AIStudioPage';
-import ClassesPage from './pages/ClassesPage';
-import TrainersPage from './pages/TrainersPage';
-import PricingPage from './pages/PricingPage';
-import DashboardPage from './pages/DashboardPage';
-
-function GymApp() {
-  const [currentPage, setCurrentPage] = useState('home');
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authModalMode, setAuthModalMode] = useState('login');
-  const [selectedScheduleForBooking, setSelectedScheduleForBooking] = useState(null);
-
-  const handleOpenAuth = (mode = 'login') => {
-    setAuthModalMode(mode);
-    setAuthModalOpen(true);
-  };
-
-  const handleCloseAuth = () => {
-    setAuthModalOpen(false);
-  };
-
-  const handleSelectScheduleForBooking = (schedule) => {
-    setSelectedScheduleForBooking(schedule);
-  };
-
-  const handleCloseBooking = () => {
-    setSelectedScheduleForBooking(null);
-  };
-
-  return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* Navigation */}
-      <Navbar
-        currentPage={currentPage}
-        setCurrentPage={setCurrentPage}
-        onOpenAuth={handleOpenAuth}
-      />
-
-      {/* Main Pages */}
-      <main style={{ flex: 1 }}>
-        {currentPage === 'home' && (
-          <HomePage
-            onNavigate={setCurrentPage}
-            onOpenAuth={handleOpenAuth}
-            onBookClass={handleSelectScheduleForBooking}
-          />
-        )}
-        {currentPage === 'ai-studio' && (
-          <AIStudioPage />
-        )}
-        {currentPage === 'classes' && (
-          <ClassesPage
-            onSelectScheduleForBooking={handleSelectScheduleForBooking}
-          />
-        )}
-        {currentPage === 'trainers' && (
-          <TrainersPage
-            onNavigate={setCurrentPage}
-          />
-        )}
-        {currentPage === 'pricing' && (
-          <PricingPage
-            onOpenAuth={handleOpenAuth}
-            onNavigate={setCurrentPage}
-          />
-        )}
-        {currentPage === 'dashboard' && (
-          <DashboardPage
-            onNavigate={setCurrentPage}
-          />
-        )}
-      </main>
-
-      {/* Modals */}
-      <AuthModal
-        isOpen={authModalOpen}
-        initialMode={authModalMode}
-        onClose={handleCloseAuth}
-      />
-
-      <BookingModal
-        schedule={selectedScheduleForBooking}
-        onClose={handleCloseBooking}
-        onBookingSuccess={() => {
-          // If on classes page, it updates
-        }}
-      />
-
-      {/* Footer */}
-      <Footer onNavigate={setCurrentPage} />
-    </div>
-  );
-}
+import { Route, Routes } from 'react-router-dom'
+import PublicLayout from './layouts/PublicLayout'
+import DashboardLayout from './layouts/DashboardLayout'
+import ProtectedRoute from './components/ProtectedRoute'
+import LandingPage from './pages/LandingPage'
+import AboutPage from './pages/AboutPage'
+import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
+import ProfilePage from './pages/ProfilePage'
+import AdminDashboardPage from './pages/AdminDashboardPage'
+import ManageMembersPage from './pages/admin/ManageMembersPage'
+import ManageTrainersPage from './pages/admin/ManageTrainersPage'
+import TrainerDashboardPage from './pages/TrainerDashboardPage'
+import AssignedMembersPage from './pages/trainer/AssignedMembersPage'
+import MemberDashboardPage from './pages/MemberDashboardPage'
+import FitnessProfilePage from './pages/member/FitnessProfilePage'
+import UnauthorizedPage from './pages/UnauthorizedPage'
 
 export default function App() {
   return (
-    <AuthProvider>
-      <NotificationProvider>
-        <GymApp />
-      </NotificationProvider>
-    </AuthProvider>
-  );
+    <Routes>
+      {/* Public pages */}
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password/:uid/:token" element={<ResetPasswordPage />} />
+        <Route path="/unauthorized" element={<UnauthorizedPage />} />
+      </Route>
+
+      {/* Shared authenticated pages */}
+      <Route
+        element={
+          <ProtectedRoute>
+            <DashboardLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/profile" element={<ProfilePage />} />
+      </Route>
+
+      {/* Role-protected Admin routes */}
+      <Route
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <DashboardLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/admin" element={<AdminDashboardPage />} />
+        <Route path="/admin/members" element={<ManageMembersPage />} />
+        <Route path="/admin/trainers" element={<ManageTrainersPage />} />
+      </Route>
+
+      {/* Role-protected Trainer routes */}
+      <Route
+        element={
+          <ProtectedRoute allowedRoles={['trainer']}>
+            <DashboardLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/trainer" element={<TrainerDashboardPage />} />
+        <Route path="/trainer/members" element={<AssignedMembersPage />} />
+      </Route>
+
+      {/* Role-protected Member routes */}
+      <Route
+        element={
+          <ProtectedRoute allowedRoles={['member']}>
+            <DashboardLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/member" element={<MemberDashboardPage />} />
+        <Route path="/member/fitness-profile" element={<FitnessProfilePage />} />
+      </Route>
+
+      {/* Fallback */}
+      <Route element={<PublicLayout />}>
+        <Route path="*" element={<LandingPage />} />
+      </Route>
+    </Routes>
+  )
 }

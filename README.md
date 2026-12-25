@@ -1,123 +1,89 @@
+# FitGenius – AI-Powered Gym Management System
 
-# PULSE AI GYM & ATHLETIC PERFORMANCE PLATFORM
+Full-stack gym management and Generative AI coaching platform built with **React + Vite + Tailwind CSS**, **Django REST Framework + Simple JWT**, **MySQL 8.0**, and the **official Google Gemini Python SDK**.
 
-> **Forged by Iron. Powered by Generative AI.**  
-> A full-stack, fully deployable web application combining React 19, Django REST Framework, MySQL 8.0, and Google Gemini AI.
-
----
-
-## Highlights & Features
-
-- **GenAI Workout Routine Generator**:
-  - Automatically synthesizes custom periodized routines (PPL, Upper/Lower, Full Body) based on goals, experience level, equipment, muscle targets, and physical limitations.
-  - Generates warmups, sets, reps, rest intervals, RPE intensity targets, and cooldowns.
-  - Option to supply custom Google Gemini API key or use built-in Titan Sports Science engine.
-- **AI Macronutrient & Caloric Matrix**:
-  - Calculates BMR & TDEE using the Mifflin-St Jeor equation.
-  - Generates meal-by-meal athletic recipes (High Protein, Keto, Vegan) with precise macro breakdowns and grocery list.
-- **24/7 PulseCoach AI Conversational Agent**:
-  - Real-time fitness, recovery, and supplement coach providing science-backed advice on creatine, breaking plateaus, DOMS soreness, and nutrition.
-- **Biomechanical Exercise Form & Cue Guide**:
-  - Interactive breakdown of key compound lifts (Squat, Deadlift, Bench Press, OHP, Pull-up, Barbell Row) with setup cues, execution steps, and common mistakes.
-- **Daily Biofeedback & CNS Readiness Calculator**:
-  - Calculates daily strain recovery score (0-100) and recommends optimal training intensity.
-- **Class Timetable & Live Capacity Reservation**:
-  - Interactive schedule across all 7 days with filter by discipline (Strength, HIIT, Yoga, Boxing, CrossFit, Cycling).
-  - Instant spot reservation and capacity tracker.
-- **Membership Management**:
-  - Bronze Starter, Silver Performance, Gold Championship, and Titan GenAI VIP tiers with Monthly/Annual discount toggles.
-- **Athlete Dashboard**:
-  - Save AI workouts and meal plans directly to profile.
-  - Track active class reservations and biometric telemetry.
-  - 1-Click "Demo Athlete Mode" (Alex Mercer) to test drive all features instantly.
-- **Production & MySQL Ready**:
-  - Configured for MySQL 8.0 (with automated fallback to SQLite in local dev if credentials are not set).
-  - Multi-stage Dockerfile and Docker Compose orchestration.
+> **Current Status:** Phase 1 Complete (Foundation: Django + MySQL-only config, DRF/SimpleJWT/CORS/Filter, Gemini SDK ready, React/Vite/Tailwind/Router/Axios/Recharts scaffold, live `/api/v1/health/` check).
 
 ---
 
-## Tech Stack
+## Project Structure
 
-| Layer | Technologies |
-|---|---|
-| **Frontend** | React 19, Vite, Lucide Icons, Canvas Confetti, Modern Dark CSS |
-| **Backend API** | Django 6, Django REST Framework, django-cors-headers |
-| **Database** | MySQL 8.0 / PyMySQL (with SQLite zero-config fallback) |
-| **Gen AI** | Google Gemini 1.5 Flash API + Titan Sports Science Rule Engine |
-| **Deployment** | Docker, Docker Compose, Nginx, Gunicorn |
-
----
-
-## Quick Start (Local Development)
-
-### 1. Launch with Master Batch Script (Windows)
-Double-click:
+```text
+gen_ai_gym/
+├── backend/
+│   ├── .venv/               # Python 3.13 virtual environment (local, gitignored)
+│   ├── .env.example         # Backend environment variable template
+│   ├── manage.py
+│   ├── requirements.txt
+│   └── fitgenius/           # Django configuration package
+│       ├── __init__.py      # PyMySQL driver registration
+│       ├── settings.py      # MySQL-only DB, DRF, SimpleJWT, CORS, Gemini config
+│       ├── urls.py          # Versioned /api/v1/ root + health check
+│       ├── asgi.py
+│       └── wsgi.py
+├── frontend/
+│   ├── .env.example         # Frontend environment template (no secrets)
+│   ├── index.html
+│   ├── package.json
+│   ├── vite.config.js       # Vite + Tailwind CSS v4 + /api proxy
+│   └── src/
+│       ├── api/client.js    # Shared Axios instance
+│       ├── pages/
+│       │   ├── LandingPage.jsx
+│       │   └── AboutPage.jsx
+│       ├── App.jsx
+│       ├── index.css
+│       └── main.jsx
+├── .gitignore
+└── README.md
 ```
-run_dev.bat
-```
-This automatically starts:
-- **Backend API**: `http://127.0.0.1:8001/api/`
-- **Frontend App**: `http://localhost:5173/`
 
-### 2. Manual Launch
-**Backend**:
-```bash
+---
+
+## Local Setup Instructions
+
+### 1. MySQL Database Setup (Required — no SQLite fallback)
+
+Ensure MySQL 8.0 is running on `127.0.0.1:3306`, then create the database:
+
+```sql
+CREATE DATABASE fitgenius_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+### 2. Backend Setup (Windows PowerShell)
+
+```powershell
 cd backend
-..\venv\Scripts\activate
-python manage.py migrate
-python manage.py seed_gym_data
-python manage.py runserver 127.0.0.1:8001
+copy .env.example .env
+# Edit backend/.env with your real DB_PASSWORD, SECRET_KEY, and GEMINI_API_KEY
+
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python manage.py check
+python manage.py runserver 127.0.0.1:8000
 ```
 
-**Frontend**:
-```bash
+> Migrations (`python manage.py migrate`) will run cleanly once your `DB_PASSWORD` is configured in `backend/.env` and `fitgenius_db` exists.
+
+### 3. Frontend Setup (New Terminal)
+
+```powershell
 cd frontend
+copy .env.example .env
 npm install
 npm run dev
 ```
 
----
-
-## Production Docker Deployment
-
-Deploy the entire stack (MySQL 8.0 + Django + React + Nginx) with one command:
-
-```bash
-docker compose up -d --build
-```
-
-Access the live application at `http://localhost/` or `http://your-server-ip/`.
+Open `http://localhost:5173`. The home page automatically checks `GET /api/v1/health/` and reports live API, MySQL, and Gemini key status.
 
 ---
 
-## Database Configuration
+## Phased Development Plan
 
-Update `backend/.env` with your MySQL credentials:
-```ini
-DB_ENGINE=mysql
-DB_NAME=gym_db
-DB_USER=root
-DB_PASSWORD=your_mysql_password
-DB_HOST=127.0.0.1
-DB_PORT=3306
-```
-
----
-
-## API Endpoints Overview
-
-- `GET /api/` - API health check and feature matrix
-- `POST /api/accounts/demo-login/` - Instant 1-click test drive login
-- `POST /api/accounts/login/` & `register/` - User authentication
-- `POST /api/ai/generate-workout/` - AI workout routine periodization
-- `POST /api/ai/generate-meal-plan/` - AI caloric & macronutrient meal matrix
-- `POST /api/ai/chat/` - Conversational 24/7 PulseCoach AI
-- `GET /api/ai/form-advisor/` - Biomechanical cues for major lifts
-- `POST /api/ai/readiness/` - CNS recovery & readiness score calculator
-- `GET /api/classes/` & `GET /api/classes/schedules/` - Class directory & schedule
-- `POST /api/classes/book/` - Reserve a spot in a class session
-- `GET /api/memberships/plans/` - List membership tiers
-
-# Gen-AI-Gym-Management-System
-AI-Powered Gym Management System with Django, React and AI Services.
-ba6c9154b560aadff38a85ea38b8f461db317d73
+1. **Phase 1:** Project setup, Django configuration, MySQL connection, React setup *(active)*
+2. **Phase 2:** Custom User, JWT authentication, password reset, profiles, RBAC
+3. **Phase 3:** Admin, Trainer, and Member management APIs & UI
+4. **Phase 4:** Memberships, recorded payments, and attendance tracking
+5. **Phase 5:** Workout plans, schedules, and Recharts progress tracking
+6. **Phase 6:** Google Gemini SDK integration, AI chatbot, workout & nutrition generators
+7. **Phase 7:** Analytics dashboards, testing, API documentation, and deployment polish
