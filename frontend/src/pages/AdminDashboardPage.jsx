@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, UserCheck, UserMinus, Users } from 'lucide-react'
+import { ArrowRight, CalendarCheck2, CreditCard, UserCheck, Users, Wallet } from 'lucide-react'
 import apiClient from '../api/client'
 import DataTable from '../components/DataTable'
 import StatCard from '../components/StatCard'
@@ -12,12 +12,21 @@ export default function AdminDashboardPage() {
   const { user } = useAuth()
   const { error: showError } = useNotification()
   const [overview, setOverview] = useState(null)
+  const [revenue, setRevenue] = useState(null)
+  const [attendance, setAttendance] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    apiClient
-      .get('/members/overview/')
-      .then((res) => setOverview(res.data))
+    Promise.all([
+      apiClient.get('/members/overview/'),
+      apiClient.get('/payments/revenue-summary/'),
+      apiClient.get('/attendance/reports/'),
+    ])
+      .then(([ovRes, revRes, attRes]) => {
+        setOverview(ovRes.data)
+        setRevenue(revRes.data)
+        setAttendance(attRes.data)
+      })
       .catch((err) => showError(extractApiError(err, 'Failed to load dashboard overview.')))
       .finally(() => setLoading(false))
   }, [showError])
@@ -68,21 +77,21 @@ export default function AdminDashboardPage() {
             Admin Dashboard
           </h1>
           <p className="mt-1 text-sm text-zinc-400">
-            Welcome back, {user?.first_name}. Live counts from MySQL (`fitgenius_db`).
+            Welcome back, {user?.first_name}. Live operational metrics from MySQL.
           </p>
         </div>
-        <div className="flex gap-2.5">
+        <div className="flex flex-wrap gap-2.5">
           <Link
-            to="/admin/members"
+            to="/admin/memberships"
             className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400"
           >
-            Manage Members <ArrowRight className="h-3.5 w-3.5" />
+            Memberships <ArrowRight className="h-3.5 w-3.5" />
           </Link>
           <Link
-            to="/admin/trainers"
+            to="/admin/payments"
             className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 px-4 py-2 text-xs font-semibold text-zinc-200 transition hover:border-emerald-500/40 hover:text-white"
           >
-            Manage Trainers
+            Record Payment
           </Link>
         </div>
       </div>
@@ -92,7 +101,7 @@ export default function AdminDashboardPage() {
           icon={Users}
           label="Total Members"
           value={loading ? '—' : overview?.total_members ?? 0}
-          hint={`${overview?.active_members ?? 0} active accounts`}
+          hint={`${overview?.unassigned_members ?? 0} unassigned`}
         />
         <StatCard
           icon={UserCheck}
@@ -102,18 +111,37 @@ export default function AdminDashboardPage() {
           accent="sky"
         />
         <StatCard
-          icon={UserMinus}
-          label="Unassigned Members"
-          value={loading ? '—' : overview?.unassigned_members ?? 0}
-          hint="Need a trainer assigned"
-          accent="amber"
+          icon={Wallet}
+          label="Monthly Revenue"
+          value={loading ? '—' : `₹${(revenue?.monthly_revenue ?? 0).toFixed(2)}`}
+          hint={`${revenue?.completed_count ?? 0} completed payments`}
+          accent="emerald"
         />
         <StatCard
-          label="Memberships / Revenue"
-          value="Phase 4"
-          hint="Live billing & attendance next"
-          accent="zinc"
+          icon={CalendarCheck2}
+          label="Today Check-Ins"
+          value={loading ? '—' : attendance?.today_check_ins ?? 0}
+          hint={`${attendance?.currently_checked_in ?? 0} currently in gym`}
+          accent="amber"
         />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Link to="/admin/memberships" className="rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-4 transition hover:border-emerald-500/40">
+          <CreditCard className="h-4 w-4 text-emerald-400" />
+          <p className="mt-2 text-sm font-semibold text-white">Manage Memberships</p>
+          <p className="text-xs text-zinc-500">Plans, subscriptions, renewals &amp; expiries</p>
+        </Link>
+        <Link to="/admin/payments" className="rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-4 transition hover:border-emerald-500/40">
+          <Wallet className="h-4 w-4 text-sky-400" />
+          <p className="mt-2 text-sm font-semibold text-white">Payment Ledger</p>
+          <p className="text-xs text-zinc-500">Manual receipts &amp; revenue summary</p>
+        </Link>
+        <Link to="/admin/attendance" className="rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-4 transition hover:border-emerald-500/40">
+          <CalendarCheck2 className="h-4 w-4 text-amber-400" />
+          <p className="mt-2 text-sm font-semibold text-white">Attendance Desk</p>
+          <p className="text-xs text-zinc-500">Check-ins, check-outs &amp; daily counts</p>
+        </Link>
       </div>
 
       <section className="space-y-3">

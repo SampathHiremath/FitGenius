@@ -86,7 +86,7 @@ export default function LandingPage() {
         <div className="relative max-w-2xl">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-300">
             <Sparkles className="h-3.5 w-3.5" />
-            Phase 3 Management Active
+            Phase 4 Operations Active
           </div>
           <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
             Train smarter with{' '}

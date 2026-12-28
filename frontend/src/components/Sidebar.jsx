@@ -2,12 +2,15 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import {
   Activity,
   Bot,
+  CalendarCheck2,
+  CreditCard,
   Dumbbell,
   LayoutDashboard,
   LogOut,
   UserCheck,
   UserCircle,
   Users,
+  Wallet,
   X,
 } from 'lucide-react'
 import { getDashboardPathForRole, useAuth } from '../context/AuthContext'
@@ -20,14 +23,17 @@ function getNavItems(role) {
       { to: dashboardPath, label: 'Dashboard', icon: LayoutDashboard, end: true },
       { to: '/admin/members', label: 'Manage Members', icon: Users },
       { to: '/admin/trainers', label: 'Manage Trainers', icon: UserCheck },
+      { to: '/admin/memberships', label: 'Memberships', icon: CreditCard },
+      { to: '/admin/payments', label: 'Payments', icon: Wallet },
+      { to: '/admin/attendance', label: 'Attendance', icon: CalendarCheck2 },
       { to: '/profile', label: 'My Profile', icon: UserCircle },
-      { label: 'Memberships & Billing (P4)', icon: Activity, soon: true },
     ]
   }
   if (role === 'trainer') {
     return [
       { to: dashboardPath, label: 'Dashboard', icon: LayoutDashboard, end: true },
       { to: '/trainer/members', label: 'Assigned Members', icon: Users },
+      { to: '/trainer/attendance', label: 'Attendance', icon: CalendarCheck2 },
       { to: '/profile', label: 'My Profile', icon: UserCircle },
       { label: 'Workouts (Phase 5)', icon: Dumbbell, soon: true },
     ]
@@ -35,6 +41,9 @@ function getNavItems(role) {
   return [
     { to: dashboardPath, label: 'Dashboard', icon: LayoutDashboard, end: true },
     { to: '/member/fitness-profile', label: 'Fitness Profile', icon: Activity },
+    { to: '/member/membership', label: 'My Membership', icon: CreditCard },
+    { to: '/member/attendance', label: 'My Attendance', icon: CalendarCheck2 },
+    { to: '/member/payments', label: 'Payment History', icon: Wallet },
     { to: '/profile', label: 'My Profile', icon: UserCircle },
     { label: 'AI Studio (Phase 6)', icon: Bot, soon: true },
   ]

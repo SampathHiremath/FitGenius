@@ -35,7 +35,7 @@ def health_check(request):
         {
             "service": "FitGenius API",
             "version": "1.0.0",
-            "phase": "Phase 3 - Admin, Trainer & Member Management",
+            "phase": "Phase 4 - Memberships, Payments & Attendance",
             "status": "ok" if db_status == "connected" else "degraded",
             "database": {
                 "engine": db_engine,
@@ -56,6 +56,9 @@ urlpatterns = [
     path("api/v1/auth/", include("accounts.urls")),
     path("api/v1/trainers/", include("trainers.urls")),
     path("api/v1/members/", include("members.urls")),
+    path("api/v1/memberships/", include("memberships.urls")),
+    path("api/v1/payments/", include("payments.urls")),
+    path("api/v1/attendance/", include("attendance.urls")),
 ]
 
 if settings.DEBUG:
