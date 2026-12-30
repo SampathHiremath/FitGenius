@@ -61,7 +61,7 @@ INSTALLED_APPS = [
     "memberships",
     "payments",
     "attendance",
-    # "workouts",
+    "workouts",
     # "ai_assistant",
     # "analytics",
 ]

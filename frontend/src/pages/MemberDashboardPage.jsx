@@ -59,13 +59,17 @@ export default function MemberDashboardPage() {
           hint={profile?.fitness_goal ? profile.fitness_goal.replace(/_/g, ' ') : ''}
           accent="sky"
         />
-        <StatCard
-          icon={Bot}
-          label="AI Fitness Studio"
-          value="Phase 6"
-          hint="Gemini chatbot & generators next"
-          accent="zinc"
-        />
+        <Link
+          to="/member/progress"
+          className="rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-5 transition hover:border-emerald-500/40"
+        >
+          <Bot className="h-5 w-5 text-emerald-400" />
+          <p className="mt-2 text-xs font-medium uppercase tracking-wider text-zinc-500">
+            Workouts &amp; Progress
+          </p>
+          <p className="mt-1 text-lg font-bold text-white">View Charts</p>
+          <p className="mt-1 text-xs text-zinc-400">Log sessions &amp; track weight trend</p>
+        </Link>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">

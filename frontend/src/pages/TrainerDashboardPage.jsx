@@ -55,13 +55,17 @@ export default function TrainerDashboardPage() {
           hint={profile?.is_available ? 'Accepting new clients' : 'Currently unavailable'}
           accent="sky"
         />
-        <StatCard
-          icon={Dumbbell}
-          label="Workout Plans"
-          value="Phase 5"
-          hint="Plan builder arrives in Phase 5"
-          accent="zinc"
-        />
+        <Link
+          to="/trainer/workouts"
+          className="rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-5 transition hover:border-emerald-500/40"
+        >
+          <Dumbbell className="h-5 w-5 text-emerald-400" />
+          <p className="mt-2 text-xs font-medium uppercase tracking-wider text-zinc-500">
+            Workout Plans
+          </p>
+          <p className="mt-1 text-lg font-bold text-white">Manage Plans</p>
+          <p className="mt-1 text-xs text-zinc-400">Build exercises &amp; weekly schedules</p>
+        </Link>
       </div>
     </div>
   )

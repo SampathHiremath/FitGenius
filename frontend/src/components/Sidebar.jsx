@@ -26,6 +26,7 @@ function getNavItems(role) {
       { to: '/admin/memberships', label: 'Memberships', icon: CreditCard },
       { to: '/admin/payments', label: 'Payments', icon: Wallet },
       { to: '/admin/attendance', label: 'Attendance', icon: CalendarCheck2 },
+      { to: '/admin/workouts', label: 'Workouts', icon: Dumbbell },
       { to: '/profile', label: 'My Profile', icon: UserCircle },
     ]
   }
@@ -34,8 +35,8 @@ function getNavItems(role) {
       { to: dashboardPath, label: 'Dashboard', icon: LayoutDashboard, end: true },
       { to: '/trainer/members', label: 'Assigned Members', icon: Users },
       { to: '/trainer/attendance', label: 'Attendance', icon: CalendarCheck2 },
+      { to: '/trainer/workouts', label: 'Workouts', icon: Dumbbell },
       { to: '/profile', label: 'My Profile', icon: UserCircle },
-      { label: 'Workouts (Phase 5)', icon: Dumbbell, soon: true },
     ]
   }
   return [
@@ -43,6 +44,8 @@ function getNavItems(role) {
     { to: '/member/fitness-profile', label: 'Fitness Profile', icon: Activity },
     { to: '/member/membership', label: 'My Membership', icon: CreditCard },
     { to: '/member/attendance', label: 'My Attendance', icon: CalendarCheck2 },
+    { to: '/member/workouts', label: 'My Workouts', icon: Dumbbell },
+    { to: '/member/progress', label: 'Progress Charts', icon: Activity },
     { to: '/member/payments', label: 'Payment History', icon: Wallet },
     { to: '/profile', label: 'My Profile', icon: UserCircle },
     { label: 'AI Studio (Phase 6)', icon: Bot, soon: true },

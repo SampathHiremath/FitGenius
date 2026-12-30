@@ -2,8 +2,8 @@ const PHASES = [
   { name: 'Phase 1', scope: 'Django + MySQL + React/Vite/Tailwind foundation', status: 'Done' },
   { name: 'Phase 2', scope: 'Custom User, JWT auth, password reset, profiles, RBAC', status: 'Done' },
   { name: 'Phase 3', scope: 'Admin, Trainer, and Member management APIs & UI', status: 'Done' },
-  { name: 'Phase 4', scope: 'Memberships, recorded payments, and attendance tracking', status: 'Active' },
-  { name: 'Phase 5', scope: 'Workout plans, schedules, and Recharts progress tracking', status: 'Upcoming' },
+  { name: 'Phase 4', scope: 'Memberships, recorded payments, and attendance tracking', status: 'Done' },
+  { name: 'Phase 5', scope: 'Workout plans, schedules, and Recharts progress tracking', status: 'Active' },
   { name: 'Phase 6', scope: 'Google Gemini SDK chatbot, workout & nutrition generators', status: 'Upcoming' },
   { name: 'Phase 7', scope: 'Analytics dashboards, full tests, docs, and polish', status: 'Upcoming' },
 ]
