@@ -35,7 +35,7 @@ def health_check(request):
         {
             "service": "FitGenius API",
             "version": "1.0.0",
-            "phase": "Phase 5 - Workouts & Progress Tracking",
+            "phase": "Phase 6 - Gemini AI Studio",
             "status": "ok" if db_status == "connected" else "degraded",
             "database": {
                 "engine": db_engine,
@@ -60,6 +60,7 @@ urlpatterns = [
     path("api/v1/payments/", include("payments.urls")),
     path("api/v1/attendance/", include("attendance.urls")),
     path("api/v1/workouts/", include("workouts.urls")),
+    path("api/v1/ai/", include("ai_assistant.urls")),
 ]
 
 if settings.DEBUG:

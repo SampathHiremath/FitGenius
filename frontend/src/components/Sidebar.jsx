@@ -27,6 +27,7 @@ function getNavItems(role) {
       { to: '/admin/payments', label: 'Payments', icon: Wallet },
       { to: '/admin/attendance', label: 'Attendance', icon: CalendarCheck2 },
       { to: '/admin/workouts', label: 'Workouts', icon: Dumbbell },
+      { to: '/ai-studio', label: 'AI Studio', icon: Bot },
       { to: '/profile', label: 'My Profile', icon: UserCircle },
     ]
   }
@@ -36,6 +37,7 @@ function getNavItems(role) {
       { to: '/trainer/members', label: 'Assigned Members', icon: Users },
       { to: '/trainer/attendance', label: 'Attendance', icon: CalendarCheck2 },
       { to: '/trainer/workouts', label: 'Workouts', icon: Dumbbell },
+      { to: '/ai-studio', label: 'AI Studio', icon: Bot },
       { to: '/profile', label: 'My Profile', icon: UserCircle },
     ]
   }
@@ -47,8 +49,8 @@ function getNavItems(role) {
     { to: '/member/workouts', label: 'My Workouts', icon: Dumbbell },
     { to: '/member/progress', label: 'Progress Charts', icon: Activity },
     { to: '/member/payments', label: 'Payment History', icon: Wallet },
+    { to: '/ai-studio', label: 'AI Studio', icon: Bot },
     { to: '/profile', label: 'My Profile', icon: UserCircle },
-    { label: 'AI Studio (Phase 6)', icon: Bot, soon: true },
   ]
 }
 

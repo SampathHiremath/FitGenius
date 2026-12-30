@@ -26,6 +26,7 @@ import MyAttendancePage from './pages/member/MyAttendancePage'
 import MyPaymentsPage from './pages/member/MyPaymentsPage'
 import MemberWorkoutsPage from './pages/member/MemberWorkoutsPage'
 import ProgressTrackerPage from './pages/member/ProgressTrackerPage'
+import AIStudioPage from './pages/ai/AIStudioPage'
 import UnauthorizedPage from './pages/UnauthorizedPage'
 
 export default function App() {
@@ -51,6 +52,7 @@ export default function App() {
         }
       >
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/ai-studio" element={<AIStudioPage />} />
       </Route>
 
       {/* Role-protected Admin routes */}
