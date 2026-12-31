@@ -35,15 +35,15 @@ export function NotificationProvider({ children }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed bottom-5 right-5 z-50 flex w-full max-w-sm flex-col gap-2.5 px-4 sm:px-0"
+        className="pointer-events-none fixed bottom-5 right-5 z-50 flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0"
       >
         {toasts.map((toast) => {
           const styles =
             toast.type === 'success'
-              ? 'border-emerald-500/40 bg-zinc-900/95 text-emerald-100'
+              ? 'border-green-200 bg-green-50 text-green-900'
               : toast.type === 'error'
-                ? 'border-rose-500/40 bg-zinc-900/95 text-rose-100'
-                : 'border-zinc-700 bg-zinc-900/95 text-zinc-100'
+                ? 'border-red-200 bg-red-50 text-red-900'
+                : 'border-slate-200 bg-white text-slate-900'
           const Icon =
             toast.type === 'success'
               ? CheckCircle2
@@ -52,21 +52,21 @@ export function NotificationProvider({ children }) {
                 : Info
           const iconColor =
             toast.type === 'success'
-              ? 'text-emerald-400'
+              ? 'text-green-600'
               : toast.type === 'error'
-                ? 'text-rose-400'
-                : 'text-sky-400'
+                ? 'text-red-600'
+                : 'text-blue-600'
           return (
             <div
               key={toast.id}
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-2xl backdrop-blur ${styles}`}
+              className={`pointer-events-auto flex items-start gap-2.5 rounded-lg border p-3.5 shadow-md ${styles}`}
             >
               <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconColor}`} />
               <p className="flex-1 text-sm leading-snug">{toast.message}</p>
               <button
                 type="button"
                 onClick={() => dismiss(toast.id)}
-                className="text-zinc-500 transition hover:text-zinc-200"
+                className="text-slate-400 hover:text-slate-700"
                 aria-label="Dismiss notification"
               >
                 <X className="h-4 w-4" />

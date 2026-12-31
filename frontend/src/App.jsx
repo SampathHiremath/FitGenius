@@ -15,6 +15,7 @@ import ManageTrainersPage from './pages/admin/ManageTrainersPage'
 import ManageMembershipsPage from './pages/admin/ManageMembershipsPage'
 import ManagePaymentsPage from './pages/admin/ManagePaymentsPage'
 import AttendanceManagementPage from './pages/admin/AttendanceManagementPage'
+import AnalyticsPage from './pages/admin/AnalyticsPage'
 import TrainerDashboardPage from './pages/TrainerDashboardPage'
 import AssignedMembersPage from './pages/trainer/AssignedMembersPage'
 import TrainerAttendancePage from './pages/trainer/TrainerAttendancePage'
@@ -70,6 +71,7 @@ export default function App() {
         <Route path="/admin/payments" element={<ManagePaymentsPage />} />
         <Route path="/admin/attendance" element={<AttendanceManagementPage />} />
         <Route path="/admin/workouts" element={<WorkoutManagementPage />} />
+        <Route path="/admin/analytics" element={<AnalyticsPage />} />
       </Route>
 
       {/* Role-protected Trainer routes */}

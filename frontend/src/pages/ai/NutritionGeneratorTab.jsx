@@ -4,18 +4,11 @@ import apiClient from '../../api/client'
 import { useNotification } from '../../context/NotificationContext'
 import { extractApiError } from '../../utils/errorMessage'
 
-const inputCls =
-  'w-full rounded-xl border border-zinc-700 bg-zinc-950/80 px-3.5 py-2 text-sm text-white outline-none focus:border-emerald-500'
+const inputCls = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500'
 
 export default function NutritionGeneratorTab() {
   const { success, error: showError } = useNotification()
-  const [form, setForm] = useState({
-    fitness_goal: 'muscle_gain',
-    dietary_preference: 'non_vegetarian',
-    food_allergies: '',
-    food_preferences: '',
-    activity_level: 'moderately_active',
-  })
+  const [form, setForm] = useState({ fitness_goal: 'muscle_gain', dietary_preference: 'non_vegetarian', food_allergies: '', food_preferences: '', activity_level: 'moderately_active' })
   const [generating, setGenerating] = useState(false)
   const [saving, setSaving] = useState(false)
   const [result, setResult] = useState(null)
@@ -39,12 +32,7 @@ export default function NutritionGeneratorTab() {
     if (!result) return
     setSaving(true)
     try {
-      await apiClient.post('/ai/saved-nutrition/', {
-        title: result.title,
-        input_parameters: result.input_parameters,
-        plan_data: result.plan_data,
-        model_name: result.model_name,
-      })
+      await apiClient.post('/ai/saved-nutrition/', { title: result.title, input_parameters: result.input_parameters, plan_data: result.plan_data, model_name: result.model_name })
       success('Nutrition plan saved to your account!')
     } catch (err) {
       showError(extractApiError(err, 'Could not save nutrition plan.'))
@@ -54,106 +42,54 @@ export default function NutritionGeneratorTab() {
   }
 
   const plan = result?.plan_data
-  const mealSections = ['breakfast', 'lunch', 'dinner', 'snacks']
 
   return (
-    <div className="space-y-6">
-      <form onSubmit={handleGenerate} className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6">
+    <div className="space-y-5">
+      <form onSubmit={handleGenerate} className="rounded-xl border border-slate-200 bg-white p-6">
         <div className="grid gap-4 sm:grid-cols-3">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-300">Fitness Goal</label>
-            <select value={form.fitness_goal} onChange={(e) => setForm((p) => ({ ...p, fitness_goal: e.target.value }))} className={inputCls}>
-              <option value="weight_loss">Weight Loss</option>
-              <option value="muscle_gain">Muscle Gain</option>
-              <option value="strength">Strength</option>
-              <option value="general_fitness">General Fitness</option>
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-300">Dietary Preference</label>
-            <select value={form.dietary_preference} onChange={(e) => setForm((p) => ({ ...p, dietary_preference: e.target.value }))} className={inputCls}>
-              <option value="vegetarian">Vegetarian</option>
-              <option value="non_vegetarian">Non-Vegetarian</option>
-              <option value="vegan">Vegan</option>
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-300">Daily Activity Level</label>
-            <select value={form.activity_level} onChange={(e) => setForm((p) => ({ ...p, activity_level: e.target.value }))} className={inputCls}>
-              <option value="sedentary">Sedentary</option>
-              <option value="lightly_active">Lightly Active</option>
-              <option value="moderately_active">Moderately Active</option>
-              <option value="very_active">Very Active</option>
-            </select>
-          </div>
+          <div><label className="mb-1 block text-xs font-medium text-slate-700">Fitness Goal</label><select value={form.fitness_goal} onChange={(e) => setForm((p) => ({ ...p, fitness_goal: e.target.value }))} className={inputCls}><option value="weight_loss">Weight Loss</option><option value="muscle_gain">Muscle Gain</option><option value="strength">Strength</option><option value="general_fitness">General Fitness</option></select></div>
+          <div><label className="mb-1 block text-xs font-medium text-slate-700">Dietary Preference</label><select value={form.dietary_preference} onChange={(e) => setForm((p) => ({ ...p, dietary_preference: e.target.value }))} className={inputCls}><option value="vegetarian">Vegetarian</option><option value="non_vegetarian">Non-Vegetarian</option><option value="vegan">Vegan</option></select></div>
+          <div><label className="mb-1 block text-xs font-medium text-slate-700">Activity Level</label><select value={form.activity_level} onChange={(e) => setForm((p) => ({ ...p, activity_level: e.target.value }))} className={inputCls}><option value="sedentary">Sedentary</option><option value="lightly_active">Lightly Active</option><option value="moderately_active">Moderately Active</option><option value="very_active">Very Active</option></select></div>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-300">Food Allergies / Avoidances</label>
-            <input placeholder="e.g., peanuts, lactose, shellfish" value={form.food_allergies} onChange={(e) => setForm((p) => ({ ...p, food_allergies: e.target.value }))} className={inputCls} />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-300">General Food Preferences</label>
-            <input placeholder="e.g., Indian meals, quick prep, oats" value={form.food_preferences} onChange={(e) => setForm((p) => ({ ...p, food_preferences: e.target.value }))} className={inputCls} />
-          </div>
+          <div><label className="mb-1 block text-xs font-medium text-slate-700">Food Allergies</label><input placeholder="e.g., peanuts, lactose" value={form.food_allergies} onChange={(e) => setForm((p) => ({ ...p, food_allergies: e.target.value }))} className={inputCls} /></div>
+          <div><label className="mb-1 block text-xs font-medium text-slate-700">Food Preferences</label><input placeholder="e.g., Indian meals, oats" value={form.food_preferences} onChange={(e) => setForm((p) => ({ ...p, food_preferences: e.target.value }))} className={inputCls} /></div>
         </div>
         <div className="mt-5 flex justify-end">
-          <button
-            type="submit"
-            disabled={generating}
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-60"
-          >
-            {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            {generating ? 'Generating with Gemini...' : 'Generate Meal Suggestions'}
+          <button type="submit" disabled={generating} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
+            {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {generating ? 'Generating...' : 'Generate Meal Suggestions'}
           </button>
         </div>
       </form>
 
       {plan && (
-        <section className="space-y-5 rounded-2xl border border-emerald-500/30 bg-zinc-900/60 p-6">
+        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h2 className="text-xl font-bold text-white">{plan.title}</h2>
-              <p className="mt-1 text-sm text-zinc-400">{plan.summary}</p>
-            </div>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50"
-            >
-              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <BookmarkPlus className="h-3.5 w-3.5" />}
-              Save to My Plans
+            <div><h2 className="text-lg font-bold text-slate-900">{plan.title}</h2><p className="mt-1 text-sm text-slate-600">{plan.summary}</p></div>
+            <button type="button" onClick={handleSave} disabled={saving} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <BookmarkPlus className="h-3.5 w-3.5" />} Save Plan
             </button>
           </div>
-
           <div className="grid gap-4 md:grid-cols-2">
-            {mealSections.map((section) => (
-              <div key={section} className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
-                <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold capitalize text-emerald-300">
-                  <Utensils className="h-4 w-4" /> {section}
-                </h3>
-                <ul className="space-y-2.5 text-xs">
+            {['breakfast', 'lunch', 'dinner', 'snacks'].map((section) => (
+              <div key={section} className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <h3 className="mb-2.5 flex items-center gap-1.5 text-sm font-semibold capitalize text-slate-900"><Utensils className="h-4 w-4 text-slate-500" /> {section}</h3>
+                <ul className="space-y-2 text-xs">
                   {(plan.meals?.[section] || []).map((item, idx) => (
-                    <li key={idx} className="rounded-lg border border-zinc-800/70 bg-zinc-900/60 p-3">
-                      <p className="font-semibold text-white">{item.name}</p>
-                      <p className="mt-1 text-zinc-400">{item.description}</p>
-                      {item.key_nutrients && (
-                        <p className="mt-1 text-emerald-400/90">{item.key_nutrients}</p>
-                      )}
+                    <li key={idx} className="rounded-lg border border-slate-200 bg-white p-3">
+                      <p className="font-semibold text-slate-900">{item.name}</p>
+                      <p className="mt-1 text-slate-600">{item.description}</p>
+                      {item.key_nutrients && <p className="mt-1 font-medium text-blue-700">{item.key_nutrients}</p>}
                     </li>
                   ))}
                 </ul>
               </div>
             ))}
           </div>
-
           {(plan.general_guidance || []).length > 0 && (
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 text-xs text-zinc-300">
-              <p className="mb-1.5 font-semibold text-white">General Nutritional Guidance</p>
-              <ul className="list-disc space-y-1 pl-5">
-                {plan.general_guidance.map((g, i) => <li key={i}>{g}</li>)}
-              </ul>
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700">
+              <p className="mb-1 font-semibold text-slate-900">General Guidance</p>
+              <ul className="list-disc space-y-1 pl-5">{plan.general_guidance.map((g, i) => <li key={i}>{g}</li>)}</ul>
             </div>
           )}
         </section>

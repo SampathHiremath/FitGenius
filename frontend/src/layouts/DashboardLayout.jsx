@@ -9,26 +9,26 @@ export default function DashboardLayout() {
   const { user } = useAuth()
 
   return (
-    <div className="flex min-h-screen bg-[#090b0a] text-zinc-100">
+    <div className="flex min-h-screen bg-slate-50 text-slate-900">
       <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-zinc-800/80 bg-[#090b0a]/85 px-4 backdrop-blur sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-800 hover:text-white lg:hidden"
+              className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span className="text-sm font-medium text-zinc-400">
+            <span className="text-sm text-slate-500">
               Signed in as{' '}
-              <span className="font-semibold text-white">{user?.full_name}</span>
+              <span className="font-semibold text-slate-900">{user?.full_name}</span>
             </span>
           </div>
-          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold capitalize text-emerald-300">
-            {user?.role} Portal
+          <span className="rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-medium capitalize text-slate-700">
+            {user?.role}
           </span>
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 p-5 sm:p-8">

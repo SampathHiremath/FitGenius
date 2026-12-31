@@ -63,7 +63,7 @@ INSTALLED_APPS = [
     "attendance",
     "workouts",
     "ai_assistant",
-    # "analytics",
+    "analytics",
 ]
 
 # Custom User model (must be set before initial migration)

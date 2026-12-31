@@ -18,13 +18,11 @@ export default function AIChatTab() {
       const res = await apiClient.get('/ai/conversations/')
       setConversations(res.data.results || res.data)
     } catch {
-      // Quietly handle initial empty state
+      // Quietly ignore initial empty state
     }
   }, [])
 
-  useEffect(() => {
-    loadConversations()
-  }, [loadConversations])
+  useEffect(() => { loadConversations() }, [loadConversations])
 
   const openConversation = async (id) => {
     setActiveId(id)
@@ -39,10 +37,7 @@ export default function AIChatTab() {
     }
   }
 
-  const startNewChat = () => {
-    setActiveId(null)
-    setMessages([])
-  }
+  const startNewChat = () => { setActiveId(null); setMessages([]) }
 
   const handleDeleteConversation = async (id) => {
     try {
@@ -62,10 +57,7 @@ export default function AIChatTab() {
     setSending(true)
     setInput('')
     try {
-      const res = await apiClient.post('/ai/chat/', {
-        message: trimmed,
-        conversation_id: activeId,
-      })
+      const res = await apiClient.post('/ai/chat/', { message: trimmed, conversation_id: activeId })
       setActiveId(res.data.conversation.id)
       setMessages((prev) => [...prev, res.data.user_message, res.data.assistant_message])
       loadConversations()
@@ -79,117 +71,48 @@ export default function AIChatTab() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-4">
-      {/* History List */}
-      <aside className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4 lg:col-span-1">
-        <button
-          type="button"
-          onClick={startNewChat}
-          className="mb-4 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400"
-        >
+      <aside className="rounded-xl border border-slate-200 bg-white p-3.5 lg:col-span-1">
+        <button type="button" onClick={startNewChat} className="mb-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700">
           <MessageSquarePlus className="h-4 w-4" /> New Chat
         </button>
-        <div className="max-h-[420px] space-y-1.5 overflow-y-auto">
+        <div className="max-h-[420px] space-y-1 overflow-y-auto">
           {conversations.length === 0 ? (
-            <p className="py-4 text-center text-xs text-zinc-500">No saved chats yet.</p>
+            <p className="py-4 text-center text-xs text-slate-400">No saved chats yet.</p>
           ) : (
             conversations.map((c) => (
-              <div
-                key={c.id}
-                className={`group flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs transition ${
-                  activeId === c.id
-                    ? 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30'
-                    : 'text-zinc-400 hover:bg-zinc-800/70 hover:text-white'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => openConversation(c.id)}
-                  className="min-w-0 flex-1 truncate text-left"
-                >
-                  {c.title}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDeleteConversation(c.id)}
-                  className="opacity-60 hover:text-rose-300 hover:opacity-100"
-                  title="Delete chat"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+              <div key={c.id} className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs ${activeId === c.id ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-100'}`}>
+                <button type="button" onClick={() => openConversation(c.id)} className="min-w-0 flex-1 truncate text-left">{c.title}</button>
+                <button type="button" onClick={() => handleDeleteConversation(c.id)} className="text-slate-400 hover:text-red-600" title="Delete chat"><Trash2 className="h-3.5 w-3.5" /></button>
               </div>
             ))
           )}
         </div>
       </aside>
 
-      {/* Chat Panel */}
-      <section className="flex h-[520px] flex-col rounded-2xl border border-zinc-800 bg-zinc-900/50 lg:col-span-3">
+      <section className="flex h-[520px] flex-col rounded-xl border border-slate-200 bg-white lg:col-span-3">
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
           {loadingConv ? (
-            <div className="flex h-full items-center justify-center text-zinc-400">
-              <Loader2 className="h-5 w-5 animate-spin text-emerald-400" />
-            </div>
+            <div className="flex h-full items-center justify-center"><Loader2 className="h-5 w-5 animate-spin text-blue-600" /></div>
           ) : messages.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
-              <div className="mb-3 rounded-2xl bg-emerald-500/10 p-3 text-emerald-400">
-                <Bot className="h-7 w-7" />
-              </div>
-              <h3 className="text-base font-semibold text-white">Ask FitGenius AI Coach</h3>
-              <p className="mt-1 max-w-sm text-xs text-zinc-400">
-                Ask about workout splits, exercise form cues, recovery, beginner routines, or general nutrition. Powered live by Google Gemini.
-              </p>
+              <div className="mb-3 rounded-xl bg-slate-100 p-3 text-slate-600"><Bot className="h-6 w-6" /></div>
+              <h3 className="text-sm font-semibold text-slate-900">Ask FitGenius AI Coach</h3>
+              <p className="mt-1 max-w-sm text-xs text-slate-500">Ask about workouts, exercise form, recovery, beginner plans, or general nutrition.</p>
             </div>
           ) : (
             messages.map((m) => (
-              <div
-                key={m.id}
-                className={`flex gap-3 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
-              >
-                {m.role === 'assistant' && (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
-                    <Bot className="h-4 w-4" />
-                  </div>
-                )}
-                <div
-                  className={`max-w-[82%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                    m.role === 'user'
-                      ? 'bg-emerald-500 font-medium text-zinc-950'
-                      : 'border border-zinc-800 bg-zinc-950/80 text-zinc-200'
-                  }`}
-                >
-                  {m.content}
-                </div>
-                {m.role === 'user' && (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-zinc-800 text-zinc-300">
-                    <User className="h-4 w-4" />
-                  </div>
-                )}
+              <div key={m.id} className={`flex gap-2.5 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                {m.role === 'assistant' && <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600"><Bot className="h-4 w-4" /></div>}
+                <div className={`max-w-[82%] whitespace-pre-wrap rounded-xl px-4 py-2.5 text-sm leading-relaxed ${m.role === 'user' ? 'bg-blue-600 text-white' : 'border border-slate-200 bg-slate-50 text-slate-800'}`}>{m.content}</div>
+                {m.role === 'user' && <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-700"><User className="h-4 w-4" /></div>}
               </div>
             ))
           )}
-          {sending && (
-            <div className="flex items-center gap-2.5 text-xs text-zinc-400">
-              <Loader2 className="h-4 w-4 animate-spin text-emerald-400" />
-              Gemini is thinking...
-            </div>
-          )}
+          {sending && <div className="flex items-center gap-2 text-xs text-slate-500"><Loader2 className="h-4 w-4 animate-spin text-blue-600" /> Thinking...</div>}
         </div>
-
-        <form onSubmit={handleSend} className="flex gap-2.5 border-t border-zinc-800 p-4">
-          <input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask a fitness, form, recovery, or nutrition question..."
-            disabled={sending}
-            className="flex-1 rounded-xl border border-zinc-700 bg-zinc-950/90 px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-emerald-500"
-          />
-          <button
-            type="submit"
-            disabled={sending || !input.trim()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50"
-          >
-            <Send className="h-4 w-4" /> Send
-          </button>
+        <form onSubmit={handleSend} className="flex gap-2 border-t border-slate-200 p-3.5">
+          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask a fitness or nutrition question..." disabled={sending} className="flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-blue-500" />
+          <button type="submit" disabled={sending || !input.trim()} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"><Send className="h-4 w-4" /> Send</button>
         </form>
       </section>
     </div>

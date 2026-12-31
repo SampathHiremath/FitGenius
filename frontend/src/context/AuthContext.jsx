@@ -54,8 +54,7 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(async (payload) => {
     const res = await apiClient.post('/auth/register/', payload)
-    setStoredTokens({ access: res.data.access, refresh: res.data.refresh })
-    setUser(res.data.user)
+    // Do not auto-login; user should sign in on the login page after registering.
     return res.data.user
   }, [])
 

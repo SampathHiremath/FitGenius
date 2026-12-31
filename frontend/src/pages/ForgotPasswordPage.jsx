@@ -27,35 +27,29 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-10rem)] max-w-md items-center px-6 py-12">
-      <div className="w-full rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-8 shadow-2xl">
-        <h1 className="text-2xl font-bold tracking-tight text-white">
-          Reset your password
-        </h1>
-        <p className="mt-2 text-sm text-zinc-400">
-          Enter your email and we&apos;ll send a reset link (printed to the Django
-          console in local dev).
+      <div className="w-full rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+        <h1 className="text-xl font-bold text-slate-900">Reset your password</h1>
+        <p className="mt-1.5 text-sm text-slate-500">
+          Enter your email and we&apos;ll send a reset link (printed in the Django console locally).
         </p>
 
         {message && (
-          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+          <div className="mt-4 flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 px-3.5 py-2.5 text-sm text-green-800">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
             <span>{message}</span>
           </div>
         )}
-
         {error && (
-          <div className="mt-5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+          <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
-            <label htmlFor="email" className="mb-1.5 block text-xs font-medium text-zinc-300">
-              Email Address
-            </label>
+            <label htmlFor="email" className="mb-1 block text-xs font-medium text-slate-700">Email Address</label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 id="email"
                 type="email"
@@ -63,23 +57,22 @@ export default function ForgotPasswordPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-950/80 py-2.5 pl-10 pr-4 text-sm text-white outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
               />
             </div>
           </div>
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             Send Reset Link
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-zinc-400">
-          Remembered your password?{' '}
-          <Link to="/login" className="font-semibold text-emerald-400 hover:text-emerald-300">
+        <p className="mt-5 text-center text-sm text-slate-600">
+          <Link to="/login" className="font-semibold text-blue-600 hover:underline">
             Back to Sign In
           </Link>
         </p>

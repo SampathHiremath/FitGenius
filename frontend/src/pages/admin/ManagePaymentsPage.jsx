@@ -8,7 +8,7 @@ import { useNotification } from '../../context/NotificationContext'
 import { extractApiError } from '../../utils/errorMessage'
 
 const inputCls =
-  'w-full rounded-xl border border-zinc-700 bg-zinc-950/80 px-3.5 py-2 text-sm text-white outline-none focus:border-emerald-500'
+  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
 
 export default function ManagePaymentsPage() {
   const { success, error: showError } = useNotification()
@@ -17,18 +17,9 @@ export default function ManagePaymentsPage() {
   const [members, setMembers] = useState([])
   const [subs, setSubs] = useState([])
   const [loading, setLoading] = useState(true)
-
   const [open, setOpen] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [form, setForm] = useState({
-    member: '',
-    subscription: '',
-    amount: '',
-    payment_method: 'upi',
-    status: 'completed',
-    reference_number: '',
-    notes: '',
-  })
+  const [form, setForm] = useState({ member: '', subscription: '', amount: '', payment_method: 'upi', status: 'completed', reference_number: '', notes: '' })
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -50,9 +41,7 @@ export default function ManagePaymentsPage() {
     }
   }, [showError])
 
-  useEffect(() => {
-    loadData()
-  }, [loadData])
+  useEffect(() => { loadData() }, [loadData])
 
   const memberSubs = subs.filter((s) => String(s.member) === String(form.member))
 
@@ -61,13 +50,9 @@ export default function ManagePaymentsPage() {
     setSaving(true)
     try {
       await apiClient.post('/payments/', {
-        member: Number(form.member),
-        subscription: form.subscription ? Number(form.subscription) : null,
-        amount: form.amount,
-        payment_method: form.payment_method,
-        status: form.status,
-        reference_number: form.reference_number,
-        notes: form.notes,
+        member: Number(form.member), subscription: form.subscription ? Number(form.subscription) : null,
+        amount: form.amount, payment_method: form.payment_method, status: form.status,
+        reference_number: form.reference_number, notes: form.notes,
       })
       success('Payment record saved.')
       setOpen(false)
@@ -81,155 +66,77 @@ export default function ManagePaymentsPage() {
   }
 
   const columns = [
+    { key: 'receipt', label: 'Receipt', render: (p) => <span className="font-mono text-xs text-slate-700">{p.receipt_number}</span> },
+    { key: 'member', label: 'Member', render: (p) => <div><p className="font-semibold text-slate-900">{p.member_name}</p><p className="text-xs text-slate-500">{p.plan_name || 'General'}</p></div> },
+    { key: 'amount', label: 'Amount', render: (p) => <span className="font-semibold text-slate-900">₹{p.amount}</span> },
+    { key: 'method', label: 'Method', render: (p) => <span className="text-xs uppercase text-slate-600">{p.payment_method.replace('_', ' ')}</span> },
     {
-      key: 'receipt',
-      label: 'Receipt',
-      render: (p) => <span className="font-mono text-xs text-emerald-300">{p.receipt_number}</span>,
-    },
-    {
-      key: 'member',
-      label: 'Member',
+      key: 'status', label: 'Status',
       render: (p) => (
-        <div>
-          <p className="font-semibold text-white">{p.member_name}</p>
-          <p className="text-xs text-zinc-500">{p.plan_name || 'General'}</p>
-        </div>
-      ),
-    },
-    {
-      key: 'amount',
-      label: 'Amount',
-      render: (p) => <span className="font-semibold text-white">₹{p.amount}</span>,
-    },
-    {
-      key: 'method',
-      label: 'Method',
-      render: (p) => <span className="text-xs uppercase text-zinc-400">{p.payment_method.replace('_', ' ')}</span>,
-    },
-    {
-      key: 'status',
-      label: 'Status',
-      render: (p) => (
-        <span
-          className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
-            p.status === 'completed'
-              ? 'bg-emerald-500/10 text-emerald-300'
-              : p.status === 'pending'
-                ? 'bg-amber-500/10 text-amber-300'
-                : 'bg-rose-500/10 text-rose-300'
-          }`}
-        >
+        <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${p.status === 'completed' ? 'bg-green-50 text-green-700' : p.status === 'pending' ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-700'}`}>
           {p.status}
         </span>
       ),
     },
-    {
-      key: 'date',
-      label: 'Date',
-      render: (p) => <span className="text-xs text-zinc-400">{p.payment_date}</span>,
-    },
+    { key: 'date', label: 'Date', render: (p) => <span className="text-xs text-slate-500">{p.payment_date}</span> },
   ]
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Payment Records</h1>
-          <p className="mt-1 text-sm text-zinc-400">
-            Manual payment recording (no online gateway). Only recorded completed payments count as revenue.
-          </p>
+          <h1 className="text-2xl font-bold text-slate-900">Payment Records</h1>
+          <p className="mt-1 text-sm text-slate-500">Manual payment recording (no online payment gateway).</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-emerald-400"
-        >
+        <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
           <Plus className="h-4 w-4" /> Record Payment
         </button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard icon={Wallet} label="Monthly Revenue" value={summary ? `₹${summary.monthly_revenue.toFixed(2)}` : '—'} hint="Completed this month" />
-        <StatCard icon={CheckCircle2} label="Total Revenue" value={summary ? `₹${summary.total_revenue.toFixed(2)}` : '—'} hint={`${summary?.completed_count ?? 0} completed records`} accent="sky" />
-        <StatCard icon={Clock} label="Pending Records" value={summary?.pending_count ?? '—'} hint="Awaiting confirmation" accent="amber" />
+        <StatCard icon={CheckCircle2} label="Total Revenue" value={summary ? `₹${summary.total_revenue.toFixed(2)}` : '—'} hint={`${summary?.completed_count ?? 0} completed`} />
+        <StatCard icon={Clock} label="Pending Records" value={summary?.pending_count ?? '—'} hint="Awaiting confirmation" />
       </div>
 
-      <DataTable
-        columns={columns}
-        rows={payments}
-        loading={loading}
-        emptyTitle="No payments recorded yet"
-        emptyDescription="Click Record Payment to log an in-person or transferred payment."
-      />
+      <DataTable columns={columns} rows={payments} loading={loading} emptyTitle="No payments recorded yet" emptyDescription="Click Record Payment to log a payment." />
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Record Payment" subtitle="Manually records a received or pending payment in MySQL." size="md">
+      <Modal open={open} onClose={() => setOpen(false)} title="Record Payment" size="md">
         <form onSubmit={handleRecord} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-300">Member</label>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Member</label>
             <select required value={form.member} onChange={(e) => setForm((p) => ({ ...p, member: e.target.value, subscription: '' }))} className={inputCls}>
               <option value="">Select member...</option>
-              {members.map((m) => (
-                <option key={m.id} value={m.id}>{m.user.full_name} ({m.member_code})</option>
-              ))}
+              {members.map((m) => <option key={m.id} value={m.id}>{m.user.full_name} ({m.member_code})</option>)}
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-300">Link Subscription (Optional)</label>
-            <select
-              value={form.subscription}
-              onChange={(e) => {
-                const subId = e.target.value
-                const match = memberSubs.find((s) => String(s.id) === subId)
-                setForm((p) => ({ ...p, subscription: subId, amount: match ? match.plan_price : p.amount }))
-              }}
-              className={inputCls}
-            >
+            <label className="mb-1 block text-xs font-medium text-slate-700">Link Subscription (Optional)</label>
+            <select value={form.subscription} onChange={(e) => { const id = e.target.value; const m = memberSubs.find((s) => String(s.id) === id); setForm((p) => ({ ...p, subscription: id, amount: m ? m.plan_price : p.amount })) }} className={inputCls}>
               <option value="">None / General</option>
-              {memberSubs.map((s) => (
-                <option key={s.id} value={s.id}>{s.plan_name} ({s.effective_status}) — ₹{s.plan_price}</option>
-              ))}
+              {memberSubs.map((s) => <option key={s.id} value={s.id}>{s.plan_name} ({s.effective_status}) — ₹{s.plan_price}</option>)}
             </select>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
+            <div><label className="mb-1 block text-xs font-medium text-slate-700">Amount</label><input required type="number" step="0.01" min="0.01" value={form.amount} onChange={(e) => setForm((p) => ({ ...p, amount: e.target.value }))} className={inputCls} /></div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-300">Amount</label>
-              <input required type="number" step="0.01" min="0.01" value={form.amount} onChange={(e) => setForm((p) => ({ ...p, amount: e.target.value }))} className={inputCls} />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-300">Method</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Method</label>
               <select value={form.payment_method} onChange={(e) => setForm((p) => ({ ...p, payment_method: e.target.value }))} className={inputCls}>
-                <option value="upi">UPI</option>
-                <option value="cash">Cash</option>
-                <option value="card">Card (In-Person)</option>
-                <option value="bank_transfer">Bank Transfer</option>
-                <option value="other">Other</option>
+                <option value="upi">UPI</option><option value="cash">Cash</option><option value="card">Card (In-Person)</option><option value="bank_transfer">Bank Transfer</option><option value="other">Other</option>
               </select>
             </div>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-300">Status</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Status</label>
               <select value={form.status} onChange={(e) => setForm((p) => ({ ...p, status: e.target.value }))} className={inputCls}>
-                <option value="completed">Completed</option>
-                <option value="pending">Pending</option>
-                <option value="failed">Failed</option>
-                <option value="refunded">Refunded</option>
+                <option value="completed">Completed</option><option value="pending">Pending</option><option value="failed">Failed</option><option value="refunded">Refunded</option>
               </select>
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-300">Reference # (Optional)</label>
-              <input value={form.reference_number} onChange={(e) => setForm((p) => ({ ...p, reference_number: e.target.value }))} className={inputCls} />
-            </div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-700">Reference #</label><input value={form.reference_number} onChange={(e) => setForm((p) => ({ ...p, reference_number: e.target.value }))} className={inputCls} /></div>
           </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-300">Notes</label>
-            <input value={form.notes} onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))} className={inputCls} />
-          </div>
-          <div className="flex justify-end gap-2.5">
-            <button type="button" onClick={() => setOpen(false)} className="rounded-xl border border-zinc-700 px-4 py-2 text-xs font-semibold text-zinc-300">Cancel</button>
-            <button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-60">
-              {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Save Payment
-            </button>
+          <div><label className="mb-1 block text-xs font-medium text-slate-700">Notes</label><input value={form.notes} onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))} className={inputCls} /></div>
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700">Cancel</button>
+            <button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60">{saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Save Payment</button>
           </div>
         </form>
       </Modal>

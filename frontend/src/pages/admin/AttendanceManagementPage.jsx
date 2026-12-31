@@ -33,15 +33,10 @@ export default function AttendanceManagementPage() {
     }
   }, [showError])
 
-  useEffect(() => {
-    loadData()
-  }, [loadData])
+  useEffect(() => { loadData() }, [loadData])
 
   const handleCheckIn = async () => {
-    if (!selectedMemberId) {
-      showError('Select a member first.')
-      return
-    }
+    if (!selectedMemberId) return showError('Select a member first.')
     setBusy(true)
     try {
       await apiClient.post('/attendance/check-in/', { member_id: Number(selectedMemberId) })
@@ -69,100 +64,42 @@ export default function AttendanceManagementPage() {
   }
 
   const columns = [
+    { key: 'member', label: 'Member', render: (r) => <div><p className="font-semibold text-slate-900">{r.member_name}</p><p className="text-xs text-slate-500">{r.member_code}</p></div> },
+    { key: 'date', label: 'Date', render: (r) => <span className="text-xs text-slate-700">{r.date}</span> },
+    { key: 'check_in', label: 'Check In', render: (r) => <span className="text-xs text-slate-700">{new Date(r.check_in_time).toLocaleTimeString()}</span> },
+    { key: 'check_out', label: 'Check Out', render: (r) => <span className="text-xs text-slate-500">{r.check_out_time ? new Date(r.check_out_time).toLocaleTimeString() : 'Active session'}</span> },
+    { key: 'duration', label: 'Duration', render: (r) => <span className="text-xs text-slate-700">{r.duration_minutes != null ? `${r.duration_minutes} min` : '—'}</span> },
     {
-      key: 'member',
-      label: 'Member',
-      render: (r) => (
-        <div>
-          <p className="font-semibold text-white">{r.member_name}</p>
-          <p className="text-xs text-zinc-500">{r.member_code}</p>
-        </div>
-      ),
-    },
-    { key: 'date', label: 'Date', render: (r) => <span className="text-xs text-zinc-300">{r.date}</span> },
-    {
-      key: 'check_in',
-      label: 'Check In',
-      render: (r) => <span className="text-xs text-zinc-300">{new Date(r.check_in_time).toLocaleTimeString()}</span>,
-    },
-    {
-      key: 'check_out',
-      label: 'Check Out',
-      render: (r) => (
-        <span className="text-xs text-zinc-400">
-          {r.check_out_time ? new Date(r.check_out_time).toLocaleTimeString() : 'Active session'}
-        </span>
-      ),
-    },
-    {
-      key: 'duration',
-      label: 'Duration',
-      render: (r) => <span className="text-xs text-emerald-300">{r.duration_minutes != null ? `${r.duration_minutes} min` : '—'}</span>,
-    },
-    {
-      key: 'action',
-      label: 'Action',
-      headerClassName: 'text-right',
-      className: 'text-right',
-      render: (r) =>
-        r.is_active_session ? (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => handleCheckOut(r.id)}
-            className="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-300 hover:bg-amber-500/20 disabled:opacity-50"
-          >
-            <LogOut className="h-3.5 w-3.5" /> Check Out
-          </button>
-        ) : (
-          <span className="text-xs text-zinc-500">Completed</span>
-        ),
+      key: 'action', label: 'Action', headerClassName: 'text-right', className: 'text-right',
+      render: (r) => r.is_active_session ? (
+        <button type="button" disabled={busy} onClick={() => handleCheckOut(r.id)} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+          <LogOut className="h-3.5 w-3.5" /> Check Out
+        </button>
+      ) : <span className="text-xs text-slate-400">Completed</span>,
     },
   ]
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-white">Attendance Management</h1>
-        <p className="mt-1 text-sm text-zinc-400">
-          Track daily check-ins, check-outs, and active gym floor sessions.
-        </p>
+        <h1 className="text-2xl font-bold text-slate-900">Attendance</h1>
+        <p className="mt-1 text-sm text-slate-500">Track daily check-ins, check-outs, and active sessions.</p>
       </div>
-
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard icon={CalendarCheck2} label="Today Check-Ins" value={report?.today_check_ins ?? '—'} />
-        <StatCard icon={Users} label="Currently In Gym" value={report?.currently_checked_in ?? '—'} accent="sky" />
-        <StatCard icon={Clock} label="Visits This Month" value={report?.this_month_visits ?? '—'} accent="amber" />
+        <StatCard icon={Users} label="Currently In Gym" value={report?.currently_checked_in ?? '—'} />
+        <StatCard icon={Clock} label="Visits This Month" value={report?.this_month_visits ?? '—'} />
       </div>
-
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
-        <select
-          value={selectedMemberId}
-          onChange={(e) => setSelectedMemberId(e.target.value)}
-          className="min-w-[240px] flex-1 rounded-xl border border-zinc-700 bg-zinc-950/80 px-3.5 py-2 text-sm text-white outline-none focus:border-emerald-500"
-        >
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
+        <select value={selectedMemberId} onChange={(e) => setSelectedMemberId(e.target.value)} className="min-w-[240px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500">
           <option value="">Select a member to check in...</option>
-          {members.map((m) => (
-            <option key={m.id} value={m.id}>{m.user.full_name} ({m.member_code})</option>
-          ))}
+          {members.map((m) => <option key={m.id} value={m.id}>{m.user.full_name} ({m.member_code})</option>)}
         </select>
-        <button
-          type="button"
-          onClick={handleCheckIn}
-          disabled={busy}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-60"
-        >
+        <button type="button" onClick={handleCheckIn} disabled={busy} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
           <LogIn className="h-4 w-4" /> Check In Member
         </button>
       </div>
-
-      <DataTable
-        columns={columns}
-        rows={records}
-        loading={loading}
-        emptyTitle="No attendance records"
-        emptyDescription="Check in a member above or wait for members to check in from their portal."
-      />
+      <DataTable columns={columns} rows={records} loading={loading} emptyTitle="No attendance records" emptyDescription="Check in a member above." />
     </div>
   )
 }

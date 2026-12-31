@@ -24,89 +24,47 @@ export default function MyAttendancePage() {
     }
   }, [showError])
 
-  useEffect(() => {
-    loadData()
-  }, [loadData])
+  useEffect(() => { loadData() }, [loadData])
 
-  const handleCheckIn = async () => {
+  const act = async (endpoint, msg) => {
     setBusy(true)
     try {
-      await apiClient.post('/attendance/check-in/', {})
-      success('Checked in! Have a great workout.')
+      await apiClient.post(endpoint, {})
+      success(msg)
       loadData()
     } catch (err) {
-      showError(extractApiError(err, 'Could not check in.'))
+      showError(extractApiError(err, 'Action failed.'))
     } finally {
       setBusy(false)
     }
   }
-
-  const handleCheckOut = async () => {
-    setBusy(true)
-    try {
-      await apiClient.post('/attendance/check-out/', {})
-      success('Checked out successfully.')
-      loadData()
-    } catch (err) {
-      showError(extractApiError(err, 'Could not check out.'))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const active = data?.active_session
 
   const columns = [
-    { key: 'date', label: 'Date', render: (r) => <span className="text-xs text-white">{r.date}</span> },
-    { key: 'in', label: 'Check In', render: (r) => <span className="text-xs text-zinc-300">{new Date(r.check_in_time).toLocaleTimeString()}</span> },
-    { key: 'out', label: 'Check Out', render: (r) => <span className="text-xs text-zinc-400">{r.check_out_time ? new Date(r.check_out_time).toLocaleTimeString() : 'Active'}</span> },
-    { key: 'dur', label: 'Duration', render: (r) => <span className="text-xs text-emerald-300">{r.duration_minutes != null ? `${r.duration_minutes} min` : 'In progress'}</span> },
+    { key: 'date', label: 'Date', render: (r) => <span className="text-xs font-medium text-slate-900">{r.date}</span> },
+    { key: 'in', label: 'Check In', render: (r) => <span className="text-xs text-slate-700">{new Date(r.check_in_time).toLocaleTimeString()}</span> },
+    { key: 'out', label: 'Check Out', render: (r) => <span className="text-xs text-slate-500">{r.check_out_time ? new Date(r.check_out_time).toLocaleTimeString() : 'Active'}</span> },
+    { key: 'dur', label: 'Duration', render: (r) => <span className="text-xs text-slate-700">{r.duration_minutes != null ? `${r.duration_minutes} min` : 'In progress'}</span> },
   ]
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">My Attendance</h1>
-          <p className="mt-1 text-sm text-zinc-400">
-            Mark your gym check-in and check-out. Duplicate active sessions are prevented.
-          </p>
-        </div>
-        {active ? (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={handleCheckOut}
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-amber-400 disabled:opacity-60"
-          >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
-            Check Out
+        <div><h1 className="text-2xl font-bold text-slate-900">My Attendance</h1><p className="mt-1 text-sm text-slate-500">Check in and check out of your sessions.</p></div>
+        {data?.active_session ? (
+          <button type="button" disabled={busy} onClick={() => act('/attendance/check-out/', 'Checked out.')} className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60">
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />} Check Out
           </button>
         ) : (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={handleCheckIn}
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-60"
-          >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
-            Check In Now
+          <button type="button" disabled={busy} onClick={() => act('/attendance/check-in/', 'Checked in!')} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />} Check In Now
           </button>
         )}
       </div>
-
       <div className="grid gap-4 sm:grid-cols-2">
         <StatCard icon={CalendarCheck2} label="Visits This Month" value={data?.this_month_visits ?? '—'} />
-        <StatCard icon={CheckCircle2} label="Total Visits" value={data?.total_visits ?? '—'} accent="sky" />
+        <StatCard icon={CheckCircle2} label="Total Visits" value={data?.total_visits ?? '—'} />
       </div>
-
-      <DataTable
-        columns={columns}
-        rows={data?.history || []}
-        loading={loading}
-        emptyTitle="No visits logged yet"
-        emptyDescription="Click Check In Now to record your first workout visit."
-      />
+      <DataTable columns={columns} rows={data?.history || []} loading={loading} emptyTitle="No visits yet" emptyDescription="Click Check In Now to record your visit." />
     </div>
   )
 }
